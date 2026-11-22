@@ -151,16 +151,12 @@ fn find_matching_delimiter(left_idx: usize, list: &[EBNFToken]) -> Option<usize>
 mod tests {
     use std::collections::HashMap;
 
-    use crate::{
-        grammar::{
-            lexer::EBNFToken::{self, *},
-            tree::{
-                GrammarNode::{self, *},
-                Rule, RuleOrRole, find_matching_delimiter, generate_rule_body, parse_tokens,
-            },
+    use crate::grammar::{
+        lexer::EBNFToken::{self, *},
+        tree::{
+            GrammarNode::{self, *},
+            Rule, RuleOrRole, find_matching_delimiter, generate_rule_body, parse_tokens,
         },
-        parsing::role::Role,
-        parsing::role::RoleAssignment,
     };
 
     #[test]

@@ -214,7 +214,11 @@ pub fn is_lexing_rule(rule_name: &str) -> bool {
     rule_name.to_uppercase() == rule_name
 }
 
-fn link_roles(unchecked_roles: &[UncheckedRoleAssignment], rules: RuleMap) -> Vec<RoleAssignment> {
+fn link_roles(
+    unchecked_roles: &[UncheckedRoleAssignment],
+    rules: RuleMap,
+    subroles: HashMap<String, GrammarNode>,
+) -> Vec<RoleAssignment> {
     let role_assignments = vec![];
     for unchecked_role_assignment in unchecked_roles {
         // Checking if the rule exists
@@ -230,13 +234,48 @@ fn link_roles(unchecked_roles: &[UncheckedRoleAssignment], rules: RuleMap) -> Ve
 
 #[cfg(test)]
 mod tests {
-    use crate::grammar::{
-        RuleSet, contains_recursive,
-        types::{GrammarNode, Rule},
+    use std::collections::HashMap;
+
+    use crate::{
+        common::FundamentalType,
+        grammar::{
+            RuleSet, UncheckedRoleAssignment, contains_recursive, link_roles,
+            types::{GrammarNode, Rule},
+        },
+        parsing::role::{Role, RoleAssignment},
     };
 
     use super::{get_rules, is_lexing_rule, matches_rule, rules_to_map, split_list_on};
 
+    #[test]
+    fn role_linking() {
+        let rules = vec![Rule {
+            head: "variable_declaration".to_owned(),
+            body: Some(GrammarNode::Sequence(vec![])),
+        }];
+        let rules_map = rules_to_map(rules);
+        let subroles = HashMap::from([(
+            "var_ident:".to_owned(),
+            GrammarNode::Literal("Hello".to_owned()),
+        )]);
+        assert_eq!(
+            link_roles(
+                &vec![UncheckedRoleAssignment {
+                    role_name: "@var_decl".to_owned(),
+                    rule_name: "variable_declaration".to_owned()
+                }],
+                rules_map,
+                subroles
+            ),
+            vec![RoleAssignment {
+                role: Role::VariableDeclaration {
+                    identifier: GrammarNode::Literal("Hello".to_owned()),
+                    value: FundamentalType::Int,
+                },
+                assigned_rule: "variable_declaration".to_owned(),
+            }]
+        );
+    }
     #[test]
     fn lexing_rule_identification() {
         assert!(is_lexing_rule("FOO"));

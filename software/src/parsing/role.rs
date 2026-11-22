@@ -1,10 +1,13 @@
 //! Module containing the `Role` enum and its implementations
 
-use crate::grammar::types::Rule;
+use crate::{common::FundamentalType, grammar::types::GrammarNode};
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Role {
-    VariableDeclaration { identifier: Rule, value: Rule },
+    VariableDeclaration {
+        identifier: GrammarNode,
+        value: FundamentalType,
+    },
 }
 
 #[derive(Debug, PartialEq, Eq)]

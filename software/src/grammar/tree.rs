@@ -97,9 +97,15 @@ fn generate_rule_body(
                 }
             }
             Role(role) => {
-                let next_node = generate_rule_body(token_stream, role_map);
-                role_map.insert(role.to_owned(), next_node.clone());
-                Some(next_node)
+                if let Some((_, EBNFToken::Identifier(ident))) = token_iter.next() {
+                    let next_node = GrammarNode::Reference(ident.to_owned());
+                    role_map.insert(role.to_owned(), next_node.clone());
+                    Some(next_node)
+                } else {
+                    panic!(
+                        "Invalid role assignment, roles can only be assigned to rule identifiers"
+                    );
+                }
             }
             FundamentalType(fundamental_type) => {
                 Some(GrammarNode::FundamentalType(fundamental_type.clone()))

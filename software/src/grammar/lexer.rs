@@ -3,7 +3,7 @@ use EBNFToken::*;
 use crate::common::FundamentalType;
 
 /// The possible ebnf token types
-#[derive(PartialEq, Eq, Debug)]
+#[derive(PartialEq, Eq, Debug, Clone)]
 pub enum EBNFToken {
     /// An identifier that is an reference to another rule
     Identifier(String),

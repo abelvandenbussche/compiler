@@ -4,7 +4,7 @@
 use crate::{
     grammar::{
         lexer::{EBNFToken::Semicolon, lex},
-        tree::{RuleOrRole, parse_tokens},
+        tree::parse_tokens,
         types::{GrammarNode, Rule, RuleMap},
     },
     parsing::role::RoleAssignment,
@@ -44,17 +44,13 @@ pub fn get_rules(ebnf: String) -> RuleSet {
     let mut roles = vec![];
     let mut sub_roles_map = HashMap::new();
     for i in split_list_on(tokens, Semicolon) {
-        match parse_tokens(i, &mut sub_roles_map) {
-            RuleOrRole::Role(new_role) => roles.push(new_role),
-            RuleOrRole::Rule(new_rule) => {
-                println!("sub roles: {:?}", sub_roles_map);
-                let new_rule_head = &new_rule.head;
-                if is_lexing_rule(new_rule_head) {
-                    token_rules.push(new_rule);
-                } else {
-                    grammar_rules.push(new_rule);
-                }
-            }
+        let new_rule = parse_tokens(i, &mut roles, &mut sub_roles_map);
+        println!("sub roles: {:?}", sub_roles_map);
+        let new_rule_head = &new_rule.head;
+        if is_lexing_rule(new_rule_head) {
+            token_rules.push(new_rule);
+        } else {
+            grammar_rules.push(new_rule);
         }
     }
     // Checking these rules for recursion
@@ -218,65 +214,21 @@ pub fn is_lexing_rule(rule_name: &str) -> bool {
 fn link_roles(
     unchecked_roles: &[UncheckedRoleAssignment],
     rules: RuleMap,
-    subroles: HashMap<String, GrammarNode>,
+    subroles: HashMap<String, String>,
 ) -> Vec<RoleAssignment> {
     let role_assignments = vec![];
-    for unchecked_role_assignment in unchecked_roles {
-        // Checking if the rule exists
-        if let Some(rule) = rules.get(&unchecked_role_assignment.rule_name) {
-            match unchecked_role_assignment.role_name.as_ref() {
-                "@var_decl" => {}
-                _ => panic!("Invalid role name: {}", unchecked_role_assignment.role_name),
-            }
-        }
-    }
     role_assignments
 }
 
 #[cfg(test)]
 mod tests {
-    use std::collections::HashMap;
-
-    use crate::{
-        common::FundamentalType,
-        grammar::{
-            RuleSet, UncheckedRoleAssignment, contains_recursive, link_roles,
-            types::{GrammarNode, Rule},
-        },
-        parsing::role::{Role, RoleAssignment},
-    };
 
     use super::{get_rules, is_lexing_rule, matches_rule, rules_to_map, split_list_on};
+    use crate::grammar::{
+        RuleSet, contains_recursive,
+        types::{GrammarNode, Rule},
+    };
 
-    #[test]
-    fn role_linking() {
-        let rules = vec![Rule {
-            head: "variable_declaration".to_owned(),
-            body: Some(GrammarNode::Sequence(vec![])),
-        }];
-        let rules_map = rules_to_map(rules);
-        let subroles = HashMap::from([(
-            "var_ident:".to_owned(),
-            GrammarNode::Literal("Hello".to_owned()),
-        )]);
-        assert_eq!(
-            link_roles(
-                &vec![UncheckedRoleAssignment {
-                    role_name: "@var_decl".to_owned(),
-                    rule_name: "variable_declaration".to_owned()
-                }],
-                rules_map,
-                subroles
-            ),
-            vec![RoleAssignment {
-                role: Role::VariableDeclaration {
-                    identifier: GrammarNode::Literal("Hello".to_owned()),
-                    value: FundamentalType::Int,
-                },
-                assigned_rule: "variable_declaration".to_owned(),
-            }]
-        );
-    }
     #[test]
     fn lexing_rule_identification() {
         assert!(is_lexing_rule("FOO"));

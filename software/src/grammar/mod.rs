@@ -42,11 +42,12 @@ pub fn get_rules(ebnf: String) -> RuleSet {
     let mut grammar_rules = vec![];
     let mut token_rules = vec![];
     let mut roles = vec![];
-    let mut inter_roles_map = HashMap::new();
+    let mut sub_roles_map = HashMap::new();
     for i in split_list_on(tokens, Semicolon) {
-        match parse_tokens(i, &mut inter_roles_map) {
+        match parse_tokens(i, &mut sub_roles_map) {
             RuleOrRole::Role(new_role) => roles.push(new_role),
             RuleOrRole::Rule(new_rule) => {
+                println!("sub roles: {:?}", sub_roles_map);
                 let new_rule_head = &new_rule.head;
                 if is_lexing_rule(new_rule_head) {
                     token_rules.push(new_rule);

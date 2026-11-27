@@ -161,6 +161,7 @@ mod tests {
     use std::collections::HashMap;
 
     use crate::grammar::{
+        UncheckedRoleAssignment,
         lexer::EBNFToken::{self, *},
         tree::{
             GrammarNode::{self, *},
@@ -316,15 +317,36 @@ mod tests {
         );
     }
     #[test]
-    fn subroles_mapping_test_simple() {
+    fn subroles_mapping_test() {
         let input_tokens = vec![
+            EBNFToken::Identifier("foo".to_owned()),
+            EBNFToken::Equals,
             EBNFToken::Role("var_val:".to_owned()),
             EBNFToken::Identifier("test".to_owned()),
         ];
         let mut role_map = HashMap::new();
         let expected: HashMap<String, String> =
             HashMap::from([("var_val:".to_owned(), "test".to_owned())]);
-        let _output = generate_rule_body(&input_tokens, &mut role_map);
+        let _output = parse_tokens(input_tokens, &mut vec![], &mut role_map);
         assert_eq!(role_map, expected);
+    }
+    #[test]
+    fn getting_roles() {
+        let input_tokens = vec![
+            EBNFToken::Role("foo:".to_owned()),
+            EBNFToken::Identifier("my_ident".to_owned()),
+            EBNFToken::Equals,
+            EBNFToken::Literal("Hello world".to_owned()),
+            EBNFToken::Semicolon,
+        ];
+        let mut roles = vec![];
+        let _ = parse_tokens(input_tokens, &mut roles, &mut HashMap::new());
+        assert_eq!(
+            roles,
+            vec![UncheckedRoleAssignment {
+                role_name: "foo:".to_owned(),
+                rule_name: "my_ident".to_owned()
+            }]
+        );
     }
 }

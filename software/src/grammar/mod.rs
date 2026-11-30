@@ -211,22 +211,22 @@ pub fn is_lexing_rule(rule_name: &str) -> bool {
     rule_name.to_uppercase() == rule_name
 }
 
-///
+/// Links all references to rules and roles together to create coherent roles
 fn link_roles(
     unchecked_roles: &[UncheckedRoleAssignment],
     rules: RuleMap,
     subroles: HashMap<String, String>,
 ) -> Vec<RoleAssignment> {
-    let role_assignments = vec![];
+    let mut role_assignments = vec![];
     for unchecked_role in unchecked_roles {
         match unchecked_role.role_name.as_ref() {
             "var_decl:" => {
                 role_assignments.push(RoleAssignment {
                     role: Role::VariableDeclaration {
-                        identifier: (),
-                        value: (),
+                        identifier: rules[&subroles["var_ident:"]].clone(),
+                        value: rules[&subroles["var_value:"]].clone(),
                     },
-                    assigned_rule: (),
+                    assigned_rule: unchecked_role.rule_name.clone(),
                 });
             }
             _ => {}

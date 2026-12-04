@@ -103,8 +103,22 @@ fn token_matching() {
         },
     ];
     let rules_map = rules_to_map(rules);
-    let result1 = build_syntax_tree(tokens1.clone(), rules_map.clone(), None);
-    let result2 = build_syntax_tree(tokens2.clone(), rules_map, None);
+    let result1 = build_syntax_tree(
+        tokens1.clone(),
+        rules_map.clone(),
+        MatchNode::Rule {
+            name: "program".to_owned(),
+            children: vec![],
+        },
+    );
+    let result2 = build_syntax_tree(
+        tokens2.clone(),
+        rules_map,
+        MatchNode::Rule {
+            name: "program".to_owned(),
+            children: vec![],
+        },
+    );
     assert_eq!(
         result1,
         Ok(MatchNode::Rule {
@@ -167,7 +181,14 @@ fn grouping_test() {
     // Invalid
     let tokens3 = vec![foo_token.clone()];
     assert_eq!(
-        build_syntax_tree(tokens1.clone(), rule_map.clone(), None),
+        build_syntax_tree(
+            tokens1.clone(),
+            rule_map.clone(),
+            MatchNode::Rule {
+                name: "program".to_owned(),
+                children: vec![]
+            }
+        ),
         Ok(MatchNode::Rule {
             name: "program".to_owned(),
             children: tokens1
@@ -177,7 +198,14 @@ fn grouping_test() {
         })
     );
     assert_eq!(
-        build_syntax_tree(tokens2.clone(), rule_map.clone(), None),
+        build_syntax_tree(
+            tokens2.clone(),
+            rule_map.clone(),
+            MatchNode::Rule {
+                name: "program".to_owned(),
+                children: vec![]
+            }
+        ),
         Ok(MatchNode::Rule {
             name: "program".to_owned(),
             children: tokens2
@@ -186,5 +214,15 @@ fn grouping_test() {
                 .collect()
         })
     );
-    assert!(build_syntax_tree(tokens3, rule_map, None).is_err());
+    assert!(
+        build_syntax_tree(
+            tokens3,
+            rule_map,
+            MatchNode::Rule {
+                name: "program".to_owned(),
+                children: vec![]
+            }
+        )
+        .is_err()
+    );
 }

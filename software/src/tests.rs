@@ -1,7 +1,7 @@
 use crate::{
     grammar::{RuleSet, get_rules, rules_to_map},
     lexing::{Lexer, Token},
-    parsing::{MatchNode, build_syntax_tree},
+    parsing::{MatchNode, build_syntax_tree, role::Role},
 };
 
 #[test]
@@ -18,9 +18,9 @@ SPACE = " ";
 
 valid_char = LETTER | UNDERSCORE;
 identifier = valid_char, {valid_char};
-variable_decl = identifier, SPACE, EQUALS, SPACE, QUOTATION_MARK, {valid_char | SPACE}, QUOTATION_MARK; 
+var_decl: variable_decl = #ident, SPACE, EQUALS, SPACE, #value; 
 
-program = {variable_decl};
+root: program = {variable_decl};
 "#;
     let source_code = r#"var = "test""#;
 
@@ -28,7 +28,7 @@ program = {variable_decl};
     let RuleSet {
         lexing: lexing_rules,
         parsing: parsing_rules,
-        ..
+        roles,
     } = get_rules(ebnf.to_owned());
 
     // Source code lexing
@@ -38,8 +38,22 @@ program = {variable_decl};
         tokens.push(token);
     }
 
+    let rule_name = roles
+        .iter()
+        .find(|role_ass| role_ass.role == Role::Root)
+        .unwrap()
+        .assigned_rule
+        .clone();
+
     // Source code parsing
-    let output = build_syntax_tree(tokens, rules_to_map(parsing_rules), None);
+    let output = build_syntax_tree(
+        tokens,
+        rules_to_map(parsing_rules),
+        MatchNode::Rule {
+            name: rule_name,
+            children: vec![],
+        },
+    );
     assert_eq!(
         output,
         Ok(MatchNode::Rule {

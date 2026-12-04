@@ -24,14 +24,6 @@ pub struct RuleSet {
     pub roles: Vec<RoleAssignment>,
 }
 
-/// Similar to `RoleAssignment` but the rule and role do not need to exist
-/// used when first parsing the grammar when it is not possible to make references to rules yet
-#[derive(Debug, PartialEq, Eq)]
-pub struct UncheckedRoleAssignment {
-    role_name: String,
-    rule_name: String,
-}
-
 /// Parses the program rules and returns them
 ///
 /// # What it returns
@@ -42,10 +34,8 @@ pub fn get_rules(ebnf: String) -> RuleSet {
     let mut grammar_rules = vec![];
     let mut token_rules = vec![];
     let mut roles = vec![];
-    let mut sub_roles_map = HashMap::new();
     for i in split_list_on(tokens, Semicolon) {
-        let new_rule = parse_tokens(i, &mut roles, &mut sub_roles_map);
-        println!("sub roles: {:?}", sub_roles_map);
+        let new_rule = parse_tokens(i, &mut roles);
         let new_rule_head = &new_rule.head;
         if is_lexing_rule(new_rule_head) {
             token_rules.push(new_rule);
@@ -59,14 +49,12 @@ pub fn get_rules(ebnf: String) -> RuleSet {
     if contains_recursive(all_rules) {
         panic!("User defined rules have recursive definition");
     }
-    todo!();
-    // TODO: remove comments
 
-    //  RuleSet {
-    //    lexing: token_rules,
-    //    parsing: grammar_rules,
-    //    roles,
-    //  }
+    RuleSet {
+        lexing: token_rules,
+        parsing: grammar_rules,
+        roles,
+    }
 }
 
 /// Splits the list into multiple lists
@@ -211,30 +199,6 @@ pub fn is_lexing_rule(rule_name: &str) -> bool {
     rule_name.to_uppercase() == rule_name
 }
 
-/// Links all references to rules and roles together to create coherent roles
-fn link_roles(
-    unchecked_roles: &[UncheckedRoleAssignment],
-    rules: RuleMap,
-    subroles: HashMap<String, String>,
-) -> Vec<RoleAssignment> {
-    let mut role_assignments = vec![];
-    for unchecked_role in unchecked_roles {
-        match unchecked_role.role_name.as_ref() {
-            "var_decl:" => {
-                role_assignments.push(RoleAssignment {
-                    role: Role::VariableDeclaration {
-                        identifier: rules[&subroles["var_ident:"]].clone(),
-                        value: rules[&subroles["var_value:"]].clone(),
-                    },
-                    assigned_rule: unchecked_role.rule_name.clone(),
-                });
-            }
-            _ => {}
-        }
-    }
-    role_assignments
-}
-
 #[cfg(test)]
 mod tests {
 
@@ -243,10 +207,6 @@ mod tests {
         RuleSet, contains_recursive,
         types::{GrammarNode, Rule},
     };
-
-    // TODO: add role linking test
-    #[test]
-    fn linking_roles() {}
 
     #[test]
     fn lexing_rule_identification() {

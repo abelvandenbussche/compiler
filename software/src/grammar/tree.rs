@@ -1,6 +1,5 @@
-use std::str::FromStr;
-
 use crate::{
+    common::role::{Role, RoleAssignment},
     grammar::{
         lexer::EBNFToken::{Literal, *},
         types::{
@@ -8,8 +7,8 @@ use crate::{
             Rule,
         },
     },
-    parsing::role::{Role, RoleAssignment},
 };
+use std::str::FromStr;
 
 use super::lexer::EBNFToken;
 
@@ -138,6 +137,7 @@ fn find_matching_delimiter(left_idx: usize, list: &[EBNFToken]) -> Option<usize>
 #[cfg(test)]
 mod tests {
     use crate::{
+        common::role::{Role, RoleAssignment},
         grammar::{
             lexer::EBNFToken::{self, *},
             tree::{
@@ -145,7 +145,6 @@ mod tests {
                 Rule, find_matching_delimiter, generate_rule_body, parse_tokens,
             },
         },
-        parsing::role::{Role, RoleAssignment},
     };
 
     #[test]

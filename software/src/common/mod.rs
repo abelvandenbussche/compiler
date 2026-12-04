@@ -1,6 +1,8 @@
-//! A module containing common types used in the compiler
+//! A module containing things that multiple parts of the compiler use
 
 use std::fmt::Display;
+
+pub mod role;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum PredefinedComponent {

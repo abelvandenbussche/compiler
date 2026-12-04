@@ -1,6 +1,6 @@
 use EBNFToken::*;
 
-use crate::common::FundamentalType;
+use crate::common::{FundamentalType, PredefinedComponent};
 
 /// The possible ebnf token types
 #[derive(PartialEq, Eq, Debug, Clone)]
@@ -9,8 +9,8 @@ pub enum EBNFToken {
     Identifier(String),
     /// Literal characters
     Literal(String),
-    /// Fundamental type
-    FundamentalType(FundamentalType),
+    /// A reference to a predefined component
+    Predefined(PredefinedComponent),
     /// Role definitions
     Role(String),
     /// [

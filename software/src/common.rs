@@ -2,7 +2,13 @@
 
 use std::fmt::Display;
 
-#[derive(Debug, PartialEq, Eq, Clone)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum PredefinedComponent {
+    Type(FundamentalType),
+    Identifier,
+}
+
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub enum FundamentalType {
     Char,
     Bool,
@@ -17,7 +23,6 @@ impl Display for FundamentalType {
             Self::Float => "#float",
             Self::Char => "#char",
             Self::Bool => "#bool",
-            _ => return Err(std::fmt::Error),
         };
         f.write_str(stringified)
     }

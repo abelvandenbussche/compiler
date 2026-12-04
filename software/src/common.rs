@@ -1,37 +1,31 @@
 //! A module containing common types used in the compiler
 
-use crate::parsing::role::Role;
 use std::fmt::Display;
 
-/// A `Rule` that is linked to a `Role`
-#[derive(PartialEq, Eq, Debug)]
-pub struct RoleLink {
-    /// The name of a rule
-    pub rule: String,
-    /// The role that is being linked with a rule
-    pub role: Box<dyn Role>,
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum PredefinedComponent {
+    Type,
+    Identifier,
+    Value,
 }
 
-/// Literal values represented in the source code
-#[derive(Debug, PartialEq)]
-pub enum Literal {
-    Char(char),
-    String(String),
-    Int(i128),
-    Float(f64),
-    Bool(bool),
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
+pub enum FundamentalType {
+    Char,
+    Bool,
+    Int,
+    Float,
 }
 
-impl Display for Literal {
+impl Display for FundamentalType {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let string = match self {
-            Self::Bool(bool) => &bool.to_string(),
-            Self::Float(float) => &float.to_string(),
-            Self::Int(int) => &int.to_string(),
-            Self::Char(c) => &c.to_string(),
-            Self::String(s) => s,
+        let stringified = match self {
+            Self::Int => "#int",
+            Self::Float => "#float",
+            Self::Char => "#char",
+            Self::Bool => "#bool",
         };
-        f.write_str(string)
+        f.write_str(stringified)
     }
 }
 

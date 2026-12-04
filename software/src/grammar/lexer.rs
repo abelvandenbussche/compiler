@@ -1,17 +1,18 @@
 use EBNFToken::*;
-use std::str::FromStr;
 
-use crate::parsing::role::Role;
+use crate::common::{FundamentalType, PredefinedComponent};
 
 /// The possible ebnf token types
-#[derive(PartialEq, Eq, Debug)]
+#[derive(PartialEq, Eq, Debug, Clone)]
 pub enum EBNFToken {
     /// An identifier that is an reference to another rule
     Identifier(String),
     /// Literal characters
     Literal(String),
+    /// A reference to a predefined component
+    Predefined(PredefinedComponent),
     /// Role definitions
-    Role(Role),
+    Role(String),
     /// [
     LBracket,
     /// ]
@@ -23,7 +24,7 @@ pub enum EBNFToken {
     /// (
     LParentheses,
     /// )
-    RParenthese,
+    RParentheses,
     /// =
     Equals,
     /// ,
@@ -79,7 +80,7 @@ pub fn lex(ebnf: String) -> Vec<EBNFToken> {
             '{' => Some(LBrace),
             '}' => Some(RBrace),
             '(' => Some(LParentheses),
-            ')' => Some(RParenthese),
+            ')' => Some(RParentheses),
             '=' => Some(Equals),
             ';' => Some(Semicolon),
             ',' => Some(Comma),
@@ -91,12 +92,15 @@ pub fn lex(ebnf: String) -> Vec<EBNFToken> {
             ' ' => {
                 if !in_progress.is_empty() {
                     // The end of an identifier
-                    let done = if in_progress.starts_with('@') {
-                        if let Ok(role) = Role::from_str(&in_progress) {
-                            Role(role)
-                        } else {
-                            panic!("Invalid role name: {in_progress}");
-                        }
+                    let done = if in_progress.ends_with(':') {
+                        Role(in_progress)
+                    } else if in_progress.starts_with('#') {
+                        Predefined(match in_progress.as_ref() {
+                            "#value" => PredefinedComponent::Value,
+                            "#ident" => PredefinedComponent::Identifier,
+                            "#type" => PredefinedComponent::Type,
+                            _ => panic!("Undefined component: {in_progress}"),
+                        })
                     } else {
                         Identifier(in_progress)
                     };
@@ -257,7 +261,7 @@ mod tests {
                 LBrace,
                 RBrace,
                 RBracket,
-                RParenthese
+                RParentheses
             ]
         );
     }
@@ -275,24 +279,6 @@ mod tests {
             lex("FOO =".to_owned()),
             vec![Identifier("FOO".to_owned()), Equals]
         );
-    }
-    #[test]
-    fn role_lexing() {
-        assert_eq!(
-            lex("@var_ident = foo;".to_owned()),
-            vec![
-                Role(Role::VariableIdentifier),
-                Equals,
-                Identifier("foo".to_owned()),
-                Semicolon,
-            ]
-        );
-    }
-    #[test]
-    #[should_panic]
-    fn invalid_role_lexing() {
-        // This should panic because "@var_idant" is not an existing role name, thus this would be
-        lex("@var_idant = foo;".to_owned());
     }
     #[test]
     fn ignore_whitespace() {
@@ -320,6 +306,23 @@ mod tests {
             ]
         );
     }
+
+    #[test]
+    fn basic_components_test() {
+        let input = "foo = #value, [\"test\"]";
+        assert_eq!(
+            lex(input.to_owned()),
+            vec![
+                Identifier("foo".to_owned()),
+                Equals,
+                Predefined(PredefinedComponent::Value),
+                Comma,
+                LBracket,
+                Literal("test".to_owned()),
+                RBracket,
+            ]
+        );
+    }
     #[test]
     fn spacing_with_escaping() {
         let input_string = r#"foo = "\"", {bar};"#;
@@ -327,6 +330,22 @@ mod tests {
         assert_eq!(
             space_special_chars(input_string, &specials),
             r#"foo = "\"", { bar } ;"#.to_owned()
+        );
+    }
+    #[test]
+    fn lex_subroles() {
+        let input = "foo = bar: [test];".to_owned();
+        assert_eq!(
+            lex(input),
+            vec![
+                Identifier("foo".to_owned()),
+                Equals,
+                Role("bar:".to_owned()),
+                LBracket,
+                Identifier("test".to_owned()),
+                RBracket,
+                Semicolon
+            ]
         );
     }
 }

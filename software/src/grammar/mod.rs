@@ -2,12 +2,12 @@
 //! Can use on the source code
 
 use crate::{
-    common::RoleLink,
     grammar::{
         lexer::{EBNFToken::Semicolon, lex},
-        tree::{RuleOrRole, parse_tokens},
+        tree::parse_tokens,
         types::{GrammarNode, Rule, RuleMap},
     },
+    parsing::role::{Role, RoleAssignment},
 };
 use std::collections::HashMap;
 
@@ -21,7 +21,7 @@ pub struct RuleSet {
     pub lexing: Vec<Rule>,
     /// Rules used during the parsing phase
     pub parsing: Vec<Rule>,
-    pub roles: Vec<RoleLink>,
+    pub roles: Vec<RoleAssignment>,
 }
 
 /// Parses the program rules and returns them
@@ -35,16 +35,12 @@ pub fn get_rules(ebnf: String) -> RuleSet {
     let mut token_rules = vec![];
     let mut roles = vec![];
     for i in split_list_on(tokens, Semicolon) {
-        match parse_tokens(i) {
-            RuleOrRole::Role(new_role) => roles.push(new_role),
-            RuleOrRole::Rule(new_rule) => {
-                let new_rule_head = &new_rule.head;
-                if is_lexing_rule(new_rule_head) {
-                    token_rules.push(new_rule);
-                } else {
-                    grammar_rules.push(new_rule);
-                }
-            }
+        let new_rule = parse_tokens(i, &mut roles);
+        let new_rule_head = &new_rule.head;
+        if is_lexing_rule(new_rule_head) {
+            token_rules.push(new_rule);
+        } else {
+            grammar_rules.push(new_rule);
         }
     }
     // Checking these rules for recursion
@@ -135,7 +131,7 @@ fn test_rule_for_recursion(to_check_name: &str, rule_body: &GrammarNode, rules: 
         | GrammarNode::Optional(contained) => {
             test_rule_for_recursion(to_check_name, contained, rules)
         }
-        GrammarNode::Literal(_) => false,
+        GrammarNode::Literal(_) | GrammarNode::Predefined(_) => false,
     }
 }
 
@@ -194,6 +190,7 @@ pub fn matches_rule<'a>(text: &'a str, rule: &GrammarNode, rules: &RuleMap) -> O
             }
         }
         GrammarNode::Grouping(group) => matches_rule(text, group, rules),
+        GrammarNode::Predefined(predef_comp) => todo!(),
     }
 }
 
@@ -204,12 +201,12 @@ pub fn is_lexing_rule(rule_name: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
+
+    use super::{get_rules, is_lexing_rule, matches_rule, rules_to_map, split_list_on};
     use crate::grammar::{
         RuleSet, contains_recursive,
         types::{GrammarNode, Rule},
     };
-
-    use super::{get_rules, is_lexing_rule, matches_rule, rules_to_map, split_list_on};
 
     #[test]
     fn lexing_rule_identification() {

@@ -1,22 +1,26 @@
 //! Module containing the `Role` enum and its implementations
 
-pub trait Role: Eq {
-    /// This should return the name of the role for in the EBNF syntax
-    fn get_role_def_string(&self) -> String;
+use std::str::FromStr;
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum Role {
+    VariableDeclaration,
 }
 
-#[derive(PartialEq, Eq)]
-pub struct VariableIdentifier {}
-impl Role for VariableIdentifier {
-    fn get_role_def_string(&self) -> String {
-        return "@var_ident".to_owned();
-    }
+#[derive(Debug, PartialEq, Eq)]
+pub struct RoleAssignment {
+    /// The role to which it is assigned
+    pub role: Role,
+    /// The name of the assigned rule
+    pub assigned_rule: String,
 }
 
-#[derive(PartialEq, Eq)]
-pub struct VariableValue {}
-impl Role for VariableValue {
-    fn get_role_def_string(&self) -> String {
-        return "@var_value".to_owned();
+impl FromStr for Role {
+    type Err = String;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        match s {
+            "var_decl:" => Ok(Self::VariableDeclaration),
+            _ => Err(format!("Invalid role: ({s})")),
+        }
     }
 }

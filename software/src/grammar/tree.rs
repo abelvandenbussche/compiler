@@ -1,5 +1,6 @@
+use std::str::FromStr;
+
 use crate::{
-    common::RoleLink,
     grammar::{
         lexer::EBNFToken::{Literal, *},
         types::{
@@ -7,37 +8,36 @@ use crate::{
             Rule,
         },
     },
+    parsing::role::{Role, RoleAssignment},
 };
 
 use super::lexer::EBNFToken;
 
-/// A union of either a rule or a role
-#[derive(PartialEq, Eq, Debug)]
-pub enum RuleOrRole {
-    Rule(Rule),
-    Role(RoleLink),
-}
 /// Parses a stream of tokens into a tree structure
-pub fn parse_tokens(mut tokens: Vec<EBNFToken>) -> RuleOrRole {
-    // A rule should always start with an identifier
+pub fn parse_tokens(mut tokens: Vec<EBNFToken>, roles: &mut Vec<RoleAssignment>) -> Rule {
+    // A rule should only contain 1 equals, and that should split the head and body
     let body_tokens = tokens.split_off(tokens.iter().position(|i| *i == Equals).unwrap());
-    match tokens.into_iter().next() {
-        Some(EBNFToken::Identifier(s)) => RuleOrRole::Rule(Rule {
+    match tokens.iter().next().cloned() {
+        // Rule that is not directly assigned to a role
+        Some(EBNFToken::Identifier(s)) => Rule {
             head: s,
             // Also removes the leading equals
             body: Some(generate_rule_body(&body_tokens[1..body_tokens.len()])),
-        }),
-        Some(EBNFToken::Role(role)) => {
-            if let [Equals, Identifier(ident), Semicolon] | [Equals, Identifier(ident)] =
-                body_tokens.as_slice()
-            {
-                RuleOrRole::Role(RoleLink {
-                    rule: ident.to_owned(),
-                    role,
-                })
+        },
+        // Rule that is directly assigned to a role
+        Some(EBNFToken::Role(role_ident)) => {
+            if let [EBNFToken::Role(_), EBNFToken::Identifier(rule_ident)] = tokens.as_slice() {
+                let rule = Rule {
+                    head: rule_ident.clone(),
+                    body: Some(generate_rule_body(&body_tokens[1..body_tokens.len()])),
+                };
+                roles.push(RoleAssignment {
+                    role: Role::from_str(&role_ident).unwrap(),
+                    assigned_rule: rule_ident.clone(),
+                });
+                rule
             } else {
-                eprintln!("body tokens: {:?}", body_tokens);
-                panic!("Invalid role assignment");
+                panic!("Invalid role assignment: {:?}", tokens);
             }
         }
         Some(other) => panic!("Unexpected token: {:?}", other),
@@ -87,7 +87,13 @@ fn generate_rule_body(token_stream: &[EBNFToken]) -> GrammarNode {
                     None
                 }
             }
-            _ => None,
+            Predefined(predef_component) => Some(GrammarNode::Predefined(predef_component.clone())),
+            RBracket | RBrace | RParentheses | Comma | Semicolon => None,
+            Equals => panic!("Unexpected equals at {idx}"),
+            Role(_) => {
+                println!("There should be no roles in the rule body");
+                None
+            }
         };
 
         if let Some(node) = result {
@@ -119,7 +125,7 @@ fn find_matching_delimiter(left_idx: usize, list: &[EBNFToken]) -> Option<usize>
     for (idx, token) in list.iter().enumerate().skip(left_idx) {
         match token {
             LBracket | LBrace | LParentheses => depth += 1,
-            RBracket | RBrace | RParenthese => depth -= 1,
+            RBracket | RBrace | RParentheses => depth -= 1,
             _ => {}
         }
         if depth == 0 {
@@ -132,15 +138,14 @@ fn find_matching_delimiter(left_idx: usize, list: &[EBNFToken]) -> Option<usize>
 #[cfg(test)]
 mod tests {
     use crate::{
-        common::RoleLink,
         grammar::{
             lexer::EBNFToken::{self, *},
             tree::{
                 GrammarNode::{self, *},
-                Rule, RuleOrRole, find_matching_delimiter, generate_rule_body, parse_tokens,
+                Rule, find_matching_delimiter, generate_rule_body, parse_tokens,
             },
         },
-        parsing::role::Role,
+        parsing::role::{Role, RoleAssignment},
     };
 
     #[test]
@@ -153,7 +158,7 @@ mod tests {
             LParentheses,
             LBrace,
             RBrace,
-            RParenthese,
+            RParentheses,
             RBracket,
         ];
         assert_eq!(find_matching_delimiter(1, &list), Some(8));
@@ -174,7 +179,7 @@ mod tests {
             head: "foo".to_owned(),
             body: Some(GrammarNode::Literal("bar".to_owned())),
         };
-        assert_eq!(parse_tokens(tokens), RuleOrRole::Rule(expected));
+        assert_eq!(parse_tokens(tokens, &mut vec![]), expected);
     }
     #[test]
     fn simple_tree_from_tokens() {
@@ -203,7 +208,7 @@ mod tests {
                 ZeroOrMore(Box::new(Reference("digit".to_owned()))),
             ])),
         };
-        assert_eq!(parse_tokens(tokens), RuleOrRole::Rule(expected_output));
+        assert_eq!(parse_tokens(tokens, &mut vec![]), expected_output);
     }
     #[test]
     fn choice_tree() {
@@ -279,35 +284,25 @@ mod tests {
                 ]))),
             ])),
         };
-        assert_eq!(parse_tokens(tokens), RuleOrRole::Rule(expected_rule));
+        assert_eq!(parse_tokens(tokens, &mut vec![]), expected_rule);
     }
     #[test]
-    fn role_identification() {
-        let tokens = vec![
-            EBNFToken::Role(Role::VariableIdentifier),
-            Equals,
-            Identifier("foo".to_owned()),
-            Semicolon,
+    fn getting_roles() {
+        let input_tokens = vec![
+            EBNFToken::Role("var_decl:".to_owned()),
+            EBNFToken::Identifier("my_ident".to_owned()),
+            EBNFToken::Equals,
+            EBNFToken::Literal("Hello world".to_owned()),
+            EBNFToken::Semicolon,
         ];
+        let mut roles = vec![];
+        let _ = parse_tokens(input_tokens, &mut roles);
         assert_eq!(
-            parse_tokens(tokens),
-            RuleOrRole::Role(RoleLink {
-                rule: "foo".to_owned(),
-                role: Role::VariableIdentifier
-            })
-        )
-    }
-    #[test]
-    #[should_panic]
-    fn invalid_role_identification() {
-        let tokens = vec![
-            EBNFToken::Role(Role::VariableIdentifier),
-            Equals,
-            Identifier("foo".to_owned()),
-            Pipe,
-            EBNFToken::Literal("bar".to_owned()),
-            Semicolon,
-        ];
-        parse_tokens(tokens);
+            roles,
+            vec![RoleAssignment {
+                role: Role::VariableDeclaration,
+                assigned_rule: "my_ident".to_owned(),
+            }]
+        );
     }
 }

@@ -40,7 +40,7 @@ fn main() {
     let RuleSet {
         lexing: lexing_rules,
         parsing: parsing_rules,
-        roles: _roles,
+        roles,
     } = get_rules(grammar_file_contents);
 
     // Lexing the contents of the source file
@@ -51,7 +51,20 @@ fn main() {
         tokens.push(token);
     }
 
+    // Getting the rule that corresponds with the root role
+    let root_role = roles
+        .iter()
+        .find(|role| role.role == parsing::role::Role::Root)
+        .unwrap();
+
     // parsing the tokens
-    let tree = build_syntax_tree(tokens, rules_to_map(parsing_rules), None);
+    let tree = build_syntax_tree(
+        tokens,
+        rules_to_map(parsing_rules),
+        parsing::MatchNode::Rule {
+            name: root_role.assigned_rule.clone(),
+            children: vec![],
+        },
+    );
     println!("build up tree: {:?}", tree);
 }

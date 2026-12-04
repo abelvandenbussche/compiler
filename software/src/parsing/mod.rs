@@ -25,14 +25,10 @@ pub enum MatchNode {
 pub fn build_syntax_tree(
     tokens: Vec<Token>,
     rules: RuleMap,
-    possible_tree: Option<MatchNode>,
+    mut tree: MatchNode,
 ) -> Result<MatchNode, String> {
     // Take the given tree or the program rule as root
     // TODO: use the role system instead of searching for program rule
-    let mut tree = possible_tree.unwrap_or(MatchNode::Rule {
-        name: "program".to_owned(),
-        children: vec![],
-    });
     match &mut tree {
         MatchNode::Token(token) => return Err(format!("Tree is token: {:?}", token)),
         MatchNode::Rule { name, children } => {

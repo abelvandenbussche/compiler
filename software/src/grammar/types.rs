@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crate::common::FundamentalType;
+use crate::common::{FundamentalType, PredefinedComponent};
 
 /// Rules used by the compiler that represent the syntax of the language that is defined in the
 /// grammar file
@@ -10,13 +10,13 @@ pub struct Rule {
     pub body: Option<GrammarNode>,
 }
 
-/// The different kinds of EBNF structures
+/// A type that can form a EBNF syntax rule tree
 #[derive(Debug, PartialEq, Eq, Clone)]
 pub enum GrammarNode {
     /// Literal characters
     Literal(String),
-    /// Fundamental type
-    FundamentalType(FundamentalType),
+    /// A component that the compiler predefines
+    Predefined(PredefinedComponent),
     /// Reference to another rule
     Reference(String),
     /// A sequence of nodes

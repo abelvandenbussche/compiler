@@ -95,12 +95,11 @@ pub fn lex(ebnf: String) -> Vec<EBNFToken> {
                     let done = if in_progress.ends_with(':') {
                         Role(in_progress)
                     } else if in_progress.starts_with('#') {
-                        FundamentalType(match in_progress.as_ref() {
-                            "#int" => FundamentalType::Int,
-                            "#float" => FundamentalType::Float,
-                            "#char" => FundamentalType::Char,
-                            "#bool" => FundamentalType::Bool,
-                            _ => panic!("Invalid fundamental type"),
+                        Predefined(match in_progress.as_ref() {
+                            "#value" => PredefinedComponent::Value,
+                            "#ident" => PredefinedComponent::Identifier,
+                            "#type" => PredefinedComponent::Type,
+                            _ => panic!("Undefined component: {in_progress}"),
                         })
                     } else {
                         Identifier(in_progress)
@@ -309,18 +308,18 @@ mod tests {
     }
 
     #[test]
-    fn basic_types_test() {
-        let input = "foo = #int, [\"test\"]";
+    fn basic_components_test() {
+        let input = "foo = #value, [\"test\"]";
         assert_eq!(
             lex(input.to_owned()),
             vec![
                 Identifier("foo".to_owned()),
                 Equals,
-                FundamentalType(FundamentalType::Int),
+                Predefined(PredefinedComponent::Value),
                 Comma,
                 LBracket,
                 Literal("test".to_owned()),
-                RBracket
+                RBracket,
             ]
         );
     }

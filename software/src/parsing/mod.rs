@@ -128,6 +128,6 @@ fn tokens_match_rule(
             );
             None
         }
-        GrammarNode::FundamentalType(fund_type) => todo!(),
+        GrammarNode::Predefined(predef_comp) => todo!(),
     }
 }

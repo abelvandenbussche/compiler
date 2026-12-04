@@ -110,9 +110,7 @@ fn generate_rule_body(
                     );
                 }
             }
-            FundamentalType(fundamental_type) => {
-                Some(GrammarNode::FundamentalType(fundamental_type.clone()))
-            }
+            Predefined(predef_component) => Some(GrammarNode::Predefined(predef_component.clone())),
             RBracket | RBrace | RParentheses | Comma | Semicolon => None,
             Equals => panic!("Unexpected equals at {idx}"),
         };

@@ -143,7 +143,7 @@ fn test_rule_for_recursion(to_check_name: &str, rule_body: &GrammarNode, rules: 
         | GrammarNode::Optional(contained) => {
             test_rule_for_recursion(to_check_name, contained, rules)
         }
-        GrammarNode::Literal(_) | GrammarNode::FundamentalType(_) => false,
+        GrammarNode::Literal(_) | GrammarNode::Predefined(_) => false,
     }
 }
 
@@ -202,7 +202,7 @@ pub fn matches_rule<'a>(text: &'a str, rule: &GrammarNode, rules: &RuleMap) -> O
             }
         }
         GrammarNode::Grouping(group) => matches_rule(text, group, rules),
-        GrammarNode::FundamentalType(fundamental_type) => todo!(),
+        GrammarNode::Predefined(predef_comp) => todo!(),
     }
 }
 

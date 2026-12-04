@@ -4,8 +4,9 @@ use std::fmt::Display;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum PredefinedComponent {
-    Type(FundamentalType),
+    Type,
     Identifier,
+    Value,
 }
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]

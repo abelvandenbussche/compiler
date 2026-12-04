@@ -7,7 +7,7 @@ use crate::{
         matches_rule, rules_to_map,
         types::{
             GrammarNode::{
-                self, Choice, FundamentalType, Literal, Optional, Reference, Sequence, ZeroOrMore,
+                self, Choice, Literal, Optional, Predefined, Reference, Sequence, ZeroOrMore,
             },
             Rule, RuleMap,
         },
@@ -92,7 +92,7 @@ fn get_rule_depth(rule: &GrammarNode, rules: &RuleMap) -> u32 {
             Optional(value) | ZeroOrMore(value) | GrammarNode::Grouping(value) => {
                 calc_depth(value, rules)
             }
-            Literal(_) | FundamentalType(_) => 0,
+            Literal(_) | Predefined(_) => 0,
         }
     }
     calc_depth(rule, rules)

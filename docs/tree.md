@@ -1,5 +1,5 @@
 # Compiler module tree
-```
+```text
 main
  ├─ common
  │   └─ role

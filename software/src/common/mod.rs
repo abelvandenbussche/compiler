@@ -1,7 +1,5 @@
 //! A module containing things that multiple parts of the compiler use
 
-use std::fmt::Display;
-
 pub mod role;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -11,24 +9,14 @@ pub enum PredefinedComponent {
     Value,
 }
 
-#[derive(Debug, PartialEq, Eq, Clone, Copy)]
-pub enum FundamentalType {
-    Char,
-    Bool,
-    Int,
-    Float,
-}
-
-impl Display for FundamentalType {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let stringified = match self {
-            Self::Int => "#int",
-            Self::Float => "#float",
-            Self::Char => "#char",
-            Self::Bool => "#bool",
-        };
-        f.write_str(stringified)
-    }
+/// The different types a variable can have
+/// TODO: Add advanced types likes structs and such
+#[derive(Debug, PartialEq, Clone, Copy)]
+pub enum TypedValue {
+    Char(char),
+    Bool(bool),
+    Int(u64),
+    Float(f64),
 }
 
 /// Possible actions that can be used when setting terminal colors

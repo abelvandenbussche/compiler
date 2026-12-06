@@ -2,12 +2,12 @@
 //! Can use on the source code
 
 use crate::{
+    common::role::{Role, RoleAssignment},
     grammar::{
         lexer::{EBNFToken::Semicolon, lex},
         tree::parse_tokens,
         types::{GrammarNode, Rule, RuleMap},
     },
-    parsing::role::{Role, RoleAssignment},
 };
 use std::collections::HashMap;
 

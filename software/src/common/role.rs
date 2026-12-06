@@ -1,4 +1,4 @@
-//! Module containing the `Role` enum and its implementations
+//! Module containing everything related to the role system
 
 use std::str::FromStr;
 

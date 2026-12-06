@@ -1,7 +1,8 @@
 # Compiler module tree
-```
+```text
 main
  ├─ common
+ │   └─ role
  ├─ grammar
  │   ├─ lexer
  │   ├─ tree
@@ -11,7 +12,6 @@ main
  │   ├─ matching
  │   └─ tests
  ├─ parsing
- │   ├─ role
  │   └─ tests
  ├─ ir_generation
  └─ tests

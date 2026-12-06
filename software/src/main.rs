@@ -13,6 +13,7 @@ mod lexing;
 mod parsing;
 #[cfg(test)]
 mod tests;
+mod tree_building;
 
 /// The main function of the compiler, it orchestrates everything that happens on a high level
 fn main() {

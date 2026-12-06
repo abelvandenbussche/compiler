@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use crate::common::{FundamentalType, PredefinedComponent};
+use crate::common::{PredefinedComponent, TypedValue};
 
 /// Rules used by the compiler that represent the syntax of the language that is defined in the
 /// grammar file

@@ -1,6 +1,6 @@
 use EBNFToken::*;
 
-use crate::common::{FundamentalType, PredefinedComponent};
+use crate::common::PredefinedComponent;
 
 /// The possible ebnf token types
 #[derive(PartialEq, Eq, Debug, Clone)]

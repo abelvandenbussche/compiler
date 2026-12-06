@@ -99,6 +99,7 @@ pub fn lex(ebnf: String) -> Vec<EBNFToken> {
                             "#value" => PredefinedComponent::Value,
                             "#ident" => PredefinedComponent::Identifier,
                             "#type" => PredefinedComponent::Type,
+                            "#statement" => PredefinedComponent::Statement,
                             _ => panic!("Undefined component: {in_progress}"),
                         })
                     } else {

@@ -4,9 +4,16 @@ pub mod role;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum PredefinedComponent {
+    /// A type
     Type,
+    /// An identifier
     Identifier,
+    /// A concrete value
     Value,
+    /// A statement
+    ///
+    /// eg. if statement, variable declaration, ...
+    Statement,
 }
 
 /// The different types a variable can have

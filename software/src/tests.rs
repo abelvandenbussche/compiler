@@ -1,7 +1,8 @@
 use crate::{
+    common::role::Role,
     grammar::{RuleSet, get_rules, rules_to_map},
     lexing::{Lexer, Token},
-    parsing::{MatchNode, build_syntax_tree, role::Role},
+    parsing::{MatchNode, build_syntax_tree},
 };
 
 #[test]

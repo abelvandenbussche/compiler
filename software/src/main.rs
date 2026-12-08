@@ -1,6 +1,7 @@
 use std::{env::args, fs::File, io::Read, path::PathBuf};
 
 use crate::{
+    common::role::Role,
     grammar::{RuleSet, get_rules, rules_to_map},
     lexing::Lexer,
     parsing::build_syntax_tree,
@@ -53,10 +54,7 @@ fn main() {
     }
 
     // Getting the rule that corresponds with the root role
-    let root_role = roles
-        .iter()
-        .find(|role| role.role == parsing::role::Role::Root)
-        .unwrap();
+    let root_role = roles.iter().find(|role| role.role == Role::Root).unwrap();
 
     // parsing the tokens
     let tree = build_syntax_tree(
